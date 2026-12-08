@@ -1,0 +1,5 @@
+SKYLINE DUET 3D LICENSE STATUS
+
+No project-level license or redistribution terms were present in the source repository at packaging time. This notice is informational only and does not grant permission to redistribute the game or its original assets. Confirm that you have the necessary rights before public distribution.
+
+The portable package also includes the Raylib third-party license notice in THIRD-PARTY-NOTICES.txt. Other asset and audio rights should be verified by the project owner before redistribution.

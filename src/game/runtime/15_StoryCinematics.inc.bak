@@ -1,0 +1,212 @@
+// CINEMATIC STORY DIRECTOR
+// ============================================================================
+// The director only owns authored story moments. Normal gameplay, open-world
+// mode, menus, and the existing physics remain unchanged.
+
+static bool storyCinematicActive() {
+    const CinematicStoryPhase phase = gGame.storyCinematic.phase;
+    return phase == CinematicStoryPhase::OpeningIntro ||
+           phase == CinematicStoryPhase::Setback ||
+           phase == CinematicStoryPhase::Payoff;
+}
+
+static float storyEase(float t) {
+    t = clampf(t, 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+static void setStorySubtitle(const char* speaker, const char* text, COLORREF color, float duration) {
+    gGame.storyCinematic.speakerName = speaker;
+    gGame.storyCinematic.subtitleText = text;
+    gGame.storyCinematic.speakerColor = color;
+    gGame.storyCinematic.subtitleTimer = duration;
+}
+
+static void beginStoryShot(CinematicStoryPhase phase, float duration, int shotIndex) {
+    gGame.storyCinematic.phase = phase;
+    gGame.storyCinematic.stateTimer = 0.0f;
+    gGame.storyCinematic.shotTimer = 0.0f;
+    gGame.storyCinematic.shotDuration = duration;
+    gGame.storyCinematic.shotIndex = shotIndex;
+    gGame.storyCinematic.letterboxTarget = 1.0f;
+}
+
+static void startStoryIntro() {
+    beginStoryShot(CinematicStoryPhase::OpeningIntro, 3.2f, 0);
+    gGame.phase = Phase::Ready;
+    gGame.storyCinematic.nayaCutscenePos = gGame.naya.position;
+    gGame.storyCinematic.solCutscenePos = gGame.sol.position;
+    gGame.storyCinematic.nayaGesture = 1;
+    gGame.storyCinematic.solGesture = 1;
+    gKite.storyFlightMode = KiteStoryFlightMode::IntroHeldBySol;
+    gKite.flightTimer = 0.0f;
+    setStorySubtitle("Sol", "Naya... look. The whole skyline is breathing.", RGB(100, 255, 255), 3.0f);
+}
+
+static void finishStoryMission() {
+    gGame.storyCinematic.phase = CinematicStoryPhase::Complete;
+    gGame.storyCinematic.letterboxTarget = 0.0f;
+    gGame.storyCinematic.subtitleTimer = 0.0f;
+    gGame.phase = Phase::Won;
+}
+
+static void updateStoryCinematics(float dt) {
+    StoryCinematicState& story = gGame.storyCinematic;
+    if (!isStoryMission(gGame.currentSeason, gGame.currentLevel)) return;
+
+    story.letterboxAmount = lerpf(story.letterboxAmount, story.letterboxTarget,
+                                  1.0f - expf(-8.0f * dt));
+    story.subtitleTimer = std::max(0.0f, story.subtitleTimer - dt);
+
+    if (story.phase == CinematicStoryPhase::None && gGame.phase == Phase::Ready) {
+        startStoryIntro();
+    }
+    if (!storyCinematicActive()) return;
+
+    if (keyDown(VK_SPACE)) {
+        if (story.phase == CinematicStoryPhase::OpeningIntro) {
+            gKite.storyFlightMode = KiteStoryFlightMode::NormalGuide;
+            story.letterboxTarget = 0.0f;
+            story.phase = CinematicStoryPhase::Chase1;
+            story.nayaGesture = 0;
+            story.solGesture = 0;
+            gGame.phase = Phase::Running;
+            setStorySubtitle("Naya", "Come on, Sol. We can catch it!", RGB(255, 100, 200), 2.2f);
+        } else if (story.phase == CinematicStoryPhase::Setback) {
+            story.phase = CinematicStoryPhase::Chase2;
+            story.letterboxTarget = 0.0f;
+            gGame.phase = Phase::Running;
+            gKite.storyFlightMode = KiteStoryFlightMode::ClimaxDash;
+        } else {
+            finishStoryMission();
+        }
+        return;
+    }
+
+    story.stateTimer += dt;
+    story.shotTimer += dt;
+
+    if (story.phase == CinematicStoryPhase::OpeningIntro) {
+        if (story.shotIndex == 0 && story.stateTimer > story.shotDuration) {
+            story.shotIndex = 1;
+            story.shotTimer = 0.0f;
+            story.shotDuration = 3.0f;
+            story.nayaGesture = 2;
+            story.solGesture = 2;
+            gKite.storyFlightMode = KiteStoryFlightMode::IntroLiftOff;
+            setStorySubtitle("Sol", "There! Don't let the wind steal our sky!", RGB(100, 255, 255), 2.8f);
+        } else if (story.shotIndex == 1 && story.stateTimer > 6.2f) {
+            story.shotIndex = 2;
+            story.shotTimer = 0.0f;
+            story.shotDuration = 2.4f;
+            story.nayaGesture = 4;
+            story.solGesture = 2;
+            gKite.storyFlightMode = KiteStoryFlightMode::IntroSoaringAway;
+            setStorySubtitle("Naya", "Then we chase it together.", RGB(255, 100, 200), 2.1f);
+        } else if (story.stateTimer > 8.6f) {
+            story.phase = CinematicStoryPhase::Chase1;
+            story.letterboxTarget = 0.0f;
+            story.nayaGesture = 0;
+            story.solGesture = 0;
+            gGame.phase = Phase::Running;
+            gKite.storyFlightMode = KiteStoryFlightMode::NormalGuide;
+            setStorySubtitle("Sol", "Stay with me!", RGB(100, 255, 255), 1.8f);
+        }
+        return;
+    }
+
+    if (story.phase == CinematicStoryPhase::Setback) {
+        if (story.stateTimer > 2.8f && story.shotIndex == 0) {
+            story.shotIndex = 1;
+            story.shotTimer = 0.0f;
+            story.nayaGesture = 3;
+            story.solGesture = 4;
+            gKite.storyFlightMode = KiteStoryFlightMode::SetbackThermalAscent;
+            setStorySubtitle("Naya", "The wind changed. That doesn't mean we stop.", RGB(255, 100, 200), 2.6f);
+        } else if (story.stateTimer > 5.8f) {
+            story.phase = CinematicStoryPhase::Chase2;
+            story.letterboxTarget = 0.0f;
+            story.nayaGesture = 0;
+            story.solGesture = 0;
+            gGame.phase = Phase::Running;
+            gKite.storyFlightMode = KiteStoryFlightMode::ClimaxDash;
+            setStorySubtitle("Sol", "I see it! Final sprint!", RGB(100, 255, 255), 1.8f);
+        }
+        return;
+    }
+
+    if (story.phase == CinematicStoryPhase::Payoff && story.stateTimer > 6.5f) {
+        finishStoryMission();
+    }
+}
+
+static void triggerStorySetback() {
+    StoryCinematicState& story = gGame.storyCinematic;
+    if (story.setbackTriggered || story.phase != CinematicStoryPhase::Chase1) return;
+    story.setbackTriggered = true;
+    story.shotIndex = 0;
+    story.stateTimer = 0.0f;
+    story.shotTimer = 0.0f;
+    story.nayaCutscenePos = gGame.naya.position;
+    story.solCutscenePos = gGame.sol.position;
+    story.nayaGesture = 2;
+    story.solGesture = 3;
+    gGame.phase = Phase::Ready;
+    story.letterboxTarget = 1.0f;
+    gKite.storyFlightMode = KiteStoryFlightMode::SetbackDisappear;
+    setStorySubtitle("Sol", "It's gone...", RGB(100, 255, 255), 2.4f);
+}
+
+static void triggerStoryPayoff() {
+    StoryCinematicState& story = gGame.storyCinematic;
+    if (story.payoffTriggered || story.phase != CinematicStoryPhase::Chase2) return;
+    story.payoffTriggered = true;
+    story.stateTimer = 0.0f;
+    story.shotIndex = 0;
+    story.nayaGesture = 5;
+    story.solGesture = 5;
+    gGame.phase = Phase::Ready;
+    story.letterboxTarget = 1.0f;
+    gKite.storyFlightMode = KiteStoryFlightMode::PayoffHoverCatch;
+    setStorySubtitle("Naya", "Together.", RGB(255, 100, 200), 2.0f);
+    gVoice.PlayActionSFX("win.wav");
+    story.phase = CinematicStoryPhase::Payoff;
+}
+
+static bool getStoryCamera(GameCamera& camera) {
+    if (!storyCinematicActive()) return false;
+    const StoryCinematicState& story = gGame.storyCinematic;
+    Vec3 focus = lerpVec(story.nayaCutscenePos, story.solCutscenePos, 0.5f);
+    if (story.phase == CinematicStoryPhase::OpeningIntro) {
+        focus = lerpVec(gGame.naya.position, gGame.sol.position, 0.5f);
+    }
+    if (story.phase == CinematicStoryPhase::Payoff) {
+        focus = gKite.position;
+    }
+    float t = storyEase(story.shotDuration > 0.0f ? story.shotTimer / story.shotDuration : 1.0f);
+    float distance = story.phase == CinematicStoryPhase::Payoff ? 20.0f : 14.0f;
+    camera.position = Vec3{focus.x - distance + t * 5.0f, focus.y + 8.0f + t * 4.0f, focus.z + 10.0f};
+    camera.target = Vec3{focus.x + 3.0f, focus.y + 1.0f, focus.z};
+    camera.forward = normalize(sub(camera.target, camera.position));
+    camera.right = normalize(cross(Vec3{0.0f, 1.0f, 0.0f}, camera.forward));
+    camera.up = normalize(cross(camera.forward, camera.right));
+    camera.focal = (float)(gHeight < gWidth ? gHeight : gWidth) * (0.64f + 0.10f * t);
+    return true;
+}
+
+static void drawStoryCinematicOverlay() {
+    const StoryCinematicState& story = gGame.storyCinematic;
+    if (story.letterboxAmount <= 0.01f && story.subtitleTimer <= 0.0f) return;
+
+    int barHeight = (int)(gHeight * 0.115f * story.letterboxAmount);
+    if (barHeight > 0) {
+        DrawRectangle(0, 0, gWidth, barHeight, BLACK);
+        DrawRectangle(0, gHeight - barHeight, gWidth, barHeight, BLACK);
+        DrawText("SPACE  SKIP", gWidth - 150, gHeight - barHeight + 18, 14, Color{170, 170, 180, 220});
+    }
+    if (story.subtitleTimer > 0.0f && !story.subtitleText.empty()) {
+        int y = gHeight - barHeight - 62;
+        DrawText(story.speakerName.c_str(), 48, y, 18, GdiToRaylibColor(story.speakerColor));
+        DrawText(story.subtitleText.c_str(), 48, y + 24, 22, WHITE);
+    }
+}

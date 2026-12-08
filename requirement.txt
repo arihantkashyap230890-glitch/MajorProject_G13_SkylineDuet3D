@@ -1,0 +1,28 @@
+# Skyline Duet 3D - Project Requirements
+#
+# IMPORTANT:
+# Skyline Duet 3D is a native Windows C++14 / Raylib 5 application.
+# It is NOT a Python project and has no Python or PyPI package dependencies.
+# Therefore, this file intentionally contains no pip-installable packages.
+# Do not run `pip install -r requirement.txt` for this project.
+#
+# DEVELOPMENT / SOURCE-BUILD REQUIREMENTS
+# - Windows development environment.
+# - C++14-compatible compiler toolchain compatible with the supplied build scripts
+#   (the project uses MinGW-related runtime components and compatibility shims).
+# - Raylib 5 development library and its required headers/linker files.
+# - The project source tree, build scripts, and required game assets.
+# - PowerShell for the documented portable-release packaging command.
+#
+# RUNTIME / PORTABLE-RELEASE REQUIREMENTS
+# - A compatible Windows system.
+# - The complete portable release folder, including SkylineDuet3D.exe,
+#   GraphicsPack, Sfx, AudioPack, character models, voice grammar,
+#   configuration, and the MinGW runtime DLLs supplied with the package.
+# - A working microphone and Windows speech-recognition support are required
+#   only when using offline voice control. Keyboard controls remain available.
+#
+# NOTES
+# - The portable release package includes the MinGW runtime DLLs required by
+#   its supplied executable; portable users do not need to install Python.
+# - The README and Installation Guide contain the build and launch procedures.

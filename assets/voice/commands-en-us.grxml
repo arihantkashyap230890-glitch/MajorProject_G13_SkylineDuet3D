@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar xmlns="http://www.w3.org/2001/06/grammar" xml:lang="en-US" version="1.0" root="command">
+  <rule id="command" scope="public">
+    <one-of>
+      <item><ruleref uri="#gameplay"/></item>
+      <item><ruleref uri="#paused"/></item>
+    </one-of>
+  </rule>
+  <rule id="gameplay" scope="public">
+    <one-of>
+      <item>jump</item>
+      <item>leap</item>
+      <item>jump forward</item>
+      <item>forward jump</item>
+      <item>jump backward</item>
+      <item>backward jump</item>
+      <item>jump left</item>
+      <item>jump right</item>
+      <item>rump</item>
+      <item>vault</item>
+      <item>leftvault</item>
+      <item>rightvault</item>
+      <item>back vault</item>
+      <item>move left and jump</item>
+      <item>move right and jump</item>
+      <item>go left and jump</item>
+      <item>go right and jump</item>
+      <item>left then jump</item>
+      <item>right then jump</item>
+      <item>go left then jump</item>
+      <item>go right then jump</item>
+      <item>move left then jump</item>
+      <item>move right then jump</item>
+      <item>left</item>
+      <item>go left</item>
+      <item>move left</item>
+      <item>right</item>
+      <item>go right</item>
+      <item>move right</item>
+      <item>forward</item>
+      <item>go forward</item>
+      <item>move forward</item>
+      <item>backward</item>
+      <item>go backward</item>
+      <item>move backward</item>
+      <item>center</item>
+      <item>centre</item>
+      <item>run</item>
+      <item>sprint</item>
+      <item>dash</item>
+      <item>slide</item>
+      <item>climb</item>
+      <item>stop</item>
+      <item>halt</item>
+      <item>pause</item>
+    </one-of>
+  </rule>
+  <rule id="paused" scope="public">
+    <item>resume</item>
+  </rule>
+</grammar>

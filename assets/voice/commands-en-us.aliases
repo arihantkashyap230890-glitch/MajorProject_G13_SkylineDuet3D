@@ -1,0 +1,8 @@
+# Optional aliases are added to the active SAPI gameplay grammar at startup.
+# Format: spoken phrase = action name. Use letters, numbers, spaces, apostrophes, and hyphens.
+# Built-in command phrases cannot be overridden.
+hustle = SPRINT
+sky hop = RUN_JUMP_FORWARD
+left leap = RUN_JUMP_LEFT
+right leap = RUN_JUMP_RIGHT
+back leap = BACKWARD_JUMP

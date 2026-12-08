@@ -1,0 +1,23 @@
+{
+  "Product": "Skyline Duet 3D",
+  "Version": "0.1.2+20261126.3",
+  "ReleaseStatus": "Candidate; camera repair validation in progress",
+  "BuiltFrom": "SkylineDuet3D_Development",
+  "BuildConfiguration": "C++14, -O3, world simulation enabled, diagnostics disabled, schema 5",
+  "Executable": "SkylineDuet3D.exe",
+  "ExecutableBytes": 4564752,
+  "ExecutableSha256": "C4BFD7EC52A5E3DBA434E3F0515F632E4FB7A263CE3E5104778D50877B80A9CD",
+  "RuntimeDlls": [
+    "libgcc_s_dw2-1.dll",
+    "libstdc++-6.dll",
+    "libwinpthread-1.dll"
+  ],
+  "Assets": [
+    "Sfx",
+    "GraphicsPack",
+    "AudioPack",
+    "assets/character_upgrade/rigged",
+    "assets/voice"
+  ],
+  "ProfileDataPolicy": "New distribution starts with empty saves; original data remains in the development copy and stable backup."
+}
